@@ -138,7 +138,9 @@ async def test_openai_timeout_maps_to_asyncio_timeout():
     from openai import APITimeoutError
 
     p = build_provider(_entry())
-    p._client = _openai_client_raising(APITimeoutError(request=None))
+    p._client = _openai_client_raising(
+        APITimeoutError(request=httpx.Request("POST", "https://api.test"))
+    )
     with pytest.raises(asyncio.TimeoutError):
         await p.chat([{"role": "user", "content": "hi"}], [])
 
@@ -149,7 +151,9 @@ async def test_openai_connection_error_becomes_llm_network_error():
     from openai import APIConnectionError
 
     p = build_provider(_entry())
-    p._client = _openai_client_raising(APIConnectionError(request=None))
+    p._client = _openai_client_raising(
+        APIConnectionError(request=httpx.Request("POST", "https://api.test"))
+    )
     with pytest.raises(LLMNetworkError):
         await p.chat([{"role": "user", "content": "hi"}], [])
 

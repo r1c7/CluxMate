@@ -1,5 +1,6 @@
 """Tests for the provider factory — api_type routing, max_tokens, model wiring."""
 
+import httpx
 import pytest
 
 from cluxmate.core.providers.factory import build_provider
@@ -138,7 +139,7 @@ def _timeout_stub_client():
 
     async def fake_create(**kwargs):
         calls["n"] += 1
-        raise APITimeoutError(request=None)
+        raise APITimeoutError(request=httpx.Request("POST", "https://api.test"))
 
     client = SimpleNamespace(
         chat=SimpleNamespace(completions=SimpleNamespace(create=fake_create))
@@ -197,7 +198,7 @@ def test_openai_connection_error_still_retries_once():
 
     async def fake_create(**kwargs):
         calls["n"] += 1
-        raise APIConnectionError(request=None)
+        raise APIConnectionError(request=httpx.Request("POST", "https://api.test"))
 
     p._client = SimpleNamespace(
         chat=SimpleNamespace(completions=SimpleNamespace(create=fake_create))
