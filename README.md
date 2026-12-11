@@ -241,7 +241,20 @@ Remote (HTTP) MCP servers can authenticate in three ways, resolved in this order
    ```
 
    Every field is optional: without `client_id` the client registers dynamically; `client_secret_env` holds the *name* of an environment variable; `oauth: false` turns OAuth off explicitly; `oauth: true` enables it with defaults.
-2. **A static `Authorization` header** (or `authorization_env`) — if you wrote credentials down yourself, they are used as written.
+2. **A static `Authorization` header** (or `authorization_env`) — if you wrote credentials down yourself, they are used as written. For example, [Floo](https://getfloo.com/docs/guides/mcp) lets your agent build and run production web apps (hosting, Postgres, auth, scheduled jobs and storage) through its remote MCP server, authenticated with your Floo API key:
+
+   ```json
+   {
+     "mcpServers": {
+       "floo": {
+         "url": "https://api.getfloo.com/mcp",
+         "authorization_env": "FLOO_KEY"
+       }
+     }
+   }
+   ```
+
+   `authorization_env` holds the *name* of the environment variable, so the key itself never lands in `mcp.json`; Floo also supports OAuth, so dropping `authorization_env` and running `cluxmate mcp auth floo` works too.
 3. **Latent OAuth** — a remote server with no static header can still use a stored token if one exists; a `401` is what surfaces the login prompt (never a pre-emptive browser window).
 
 - **Log in and out from either front-end** — the desktop MCP panel shows a `needs_auth` badge with a login button and an expiry time once connected; the CLI does the same headlessly:
