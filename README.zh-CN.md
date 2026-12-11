@@ -241,7 +241,20 @@ grep 只能告诉你一个名字出现在哪里；语言服务器能告诉你它
    ```
 
    每个字段都可选：不给 `client_id` 就走动态客户端注册；`client_secret_env` 存的是环境变量*名*；`oauth: false` 显式关闭；`oauth: true` 用默认值开启。
-2. **静态 `Authorization` 头**（或 `authorization_env`）—— 你自己写下的凭据按原样使用。
+2. **静态 `Authorization` 头**（或 `authorization_env`）—— 你自己写下的凭据按原样使用。例如 [Floo](https://getfloo.com/docs/guides/mcp) 让你的 agent 通过其远程 MCP 服务器构建并运行生产级 Web 应用（托管、Postgres、认证、定时任务与存储），用你的 Floo API key 认证：
+
+   ```json
+   {
+     "mcpServers": {
+       "floo": {
+         "url": "https://api.getfloo.com/mcp",
+         "authorization_env": "FLOO_KEY"
+       }
+     }
+   }
+   ```
+
+   `authorization_env` 存的是环境变量*名*，key 本身不会落进 `mcp.json`；Floo 也支持 OAuth，去掉 `authorization_env` 后运行 `cluxmate mcp auth floo` 同样可以。
 3. **潜伏 OAuth** —— 远程服务器没有静态头时，若已存有令牌就直接用；`401` 才会把登录入口露出来（永不预先弹浏览器）。
 
 - **两种前端都能登录/登出** —— 桌面端 MCP 面板对待授权的服务器显示「需要登录」与登录按钮，认证后显示过期时间与登出；CLI 同样能无头操作：
